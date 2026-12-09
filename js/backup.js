@@ -6,7 +6,7 @@
 import * as store from './store.js';
 import { nowISO } from './util.js';
 import { migrateData } from './migrate.js';
-import { validateData } from './model.js';
+import { validateData, normalizeSettings } from './model.js';
 import { normalizeCycle } from './cycle.js';
 import { CHANNEL } from './channel.js';
 
@@ -36,6 +36,13 @@ export function buildBackup() {
     exportedAt: nowISO(),
     data: store.snapshot()
   };
+}
+
+// v3.15.1 (Code-Review): Lässt sich dieses Backup wieder einspielen? Gleiche Prüfung wie beim Import.
+// Gibt null zurück, wenn ja, sonst den ersten Fehler. Der Export läuft trotzdem (lieber ein Backup als keins).
+export function restoreProblem(payload) {
+  const r = parseBackupText(JSON.stringify(payload));
+  return r.ok ? null : r.errors[0] || 'unbekannter Fehler';
 }
 
 export function backupFilename(date = new Date()) {
@@ -81,6 +88,7 @@ export function validateBackup(obj) {
   if (!migrated.ok) return { ok: false, errors: migrated.errors };
   migrated.data.routines = Array.isArray(obj.data.routines) ? migrated.data.routines || obj.data.routines : [];
   if (cycle !== undefined) migrated.data.cycle = normalizeCycle(cycle);
+  if (migrated.data.settings !== undefined) migrated.data.settings = normalizeSettings(migrated.data.settings); // v3.15.1
 
   const contentErrors = validateData(migrated.data);
   if (contentErrors.length) return { ok: false, errors: contentErrors };

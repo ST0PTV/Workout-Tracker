@@ -1,7 +1,7 @@
 // Übungen-Tab (Variante A + Pool aus B): Liste nach Körperregion, Suche, Filter,
 // Plus-Button mit Auswahl Startpool/Eigene Übung, Editor, Info-Sheets zu Muskelgruppen und Quellen.
 import { h } from './util.js';
-import { MUSCLES, EXERCISE_KINDS, createExercise, BAR_KG_MIN, BAR_KG_MAX } from './model.js';
+import { MUSCLES, EXERCISE_KINDS, createExercise, BAR_KG_MIN, BAR_KG_MAX, MAX_NOTE_CHARS } from './model.js';
 import { isPerSide, isBarbell } from './plates.js';
 import { fmtNum } from './input.js';
 import { POOL, EQUIPMENT, GEAR, CONFIDENCE, POOL_CHECKED_AT, poolEntry, poolRefsInLibrary, gearOf, ownedGear, fitsGear } from './pool.js';
@@ -311,7 +311,7 @@ export function openEditor(existing, rerender) {
   const pool = ex.source?.origin === 'builtin' ? poolEntry(ex.source.ref) : null;
 
   const nameInput = h('input', { class: 'input', type: 'text', value: ex.name, placeholder: 'z. B. High Row', 'aria-label': 'Name', maxlength: '80', autocapitalize: 'sentences' });
-  const noteInput = h('textarea', { class: 'area', rows: '3', placeholder: 'Variante, Geräteeinstellung, Ausführung – z. B. Plate Loaded (Hammer), Sitz 4, Griff eng', 'aria-label': 'Notiz' });
+  const noteInput = h('textarea', { class: 'area', rows: '3', maxlength: String(MAX_NOTE_CHARS), placeholder: 'Variante, Geräteeinstellung, Ausführung – z. B. Plate Loaded (Hammer), Sitz 4, Griff eng', 'aria-label': 'Notiz' });
   noteInput.value = ex.note;
   nameInput.addEventListener('input', () => { ex.name = nameInput.value; });
   noteInput.addEventListener('input', () => { ex.note = noteInput.value; });

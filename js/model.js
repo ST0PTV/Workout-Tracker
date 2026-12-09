@@ -86,6 +86,30 @@ export const INTENSITIES = { easy: 'Locker', moderate: 'Mittel', hard: 'Hart' };
 // Untergrenze für Zusatzgewicht bei Körpergewichtsübungen (negativ = Unterstützung, z. B. Band oder Maschine).
 export const MIN_ADDED_KG = -300;
 
+// v3.15.1 (Code-Review): Notizen begrenzen. Der Backup-Import lehnt Texte über 5000 Zeichen ab (backup.js);
+// ohne Grenze ließe sich ein eigenes Backup mit langer Notiz nicht wieder einspielen.
+export const MAX_NOTE_CHARS = 2000;
+
+// v3.15.1 (Code-Review): Einstellungen aus einem Backup in eine sichere Form bringen. Unbekannte Schlüssel bleiben,
+// bekannte mit falschem Typ oder außerhalb der Grenzen fallen auf den Standard zurück (statt die App zu stören).
+export function normalizeSettings(raw) {
+  const s = raw && typeof raw === 'object' && !Array.isArray(raw) ? { ...raw } : {};
+  const okSec = (v) => Number.isInteger(v) && v > 0 && v <= 3600;
+  for (const k of ['restSeconds', 'warmupRestSeconds']) if (k in s && !okSec(s[k])) s[k] = DEFAULT_SETTINGS[k];
+  if ('barKg' in s && !(typeof s.barKg === 'number' && Number.isFinite(s.barKg) && s.barKg >= BAR_KG_MIN && s.barKg <= BAR_KG_MAX)) s.barKg = DEFAULT_SETTINGS.barKg;
+  if ('figure' in s && !FIGURES.includes(s.figure)) s.figure = DEFAULT_SETTINGS.figure;
+  for (const k of ['keepAwake', 'plateMath', 'persistAsked', 'hints', 'onboarded', 'homeHint', 'betaInfo']) {
+    if (k in s && typeof s[k] !== 'boolean') s[k] = DEFAULT_SETTINGS[k];
+  }
+  if ('weightUnit' in s && s.weightUnit !== 'kg') s.weightUnit = DEFAULT_SETTINGS.weightUnit;
+  if ('focus' in s && !(Array.isArray(s.focus) && s.focus.every((f) => typeof f === 'string'))) s.focus = [...DEFAULT_SETTINGS.focus];
+  if ('equipment' in s && s.equipment !== null && !(Array.isArray(s.equipment) && s.equipment.every((g) => typeof g === 'string'))) s.equipment = null;
+  if ('tutorial' in s && s.tutorial !== null && (typeof s.tutorial !== 'object' || Array.isArray(s.tutorial))) s.tutorial = null;
+  if ('lightWeek' in s && s.lightWeek !== null && !(typeof s.lightWeek === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s.lightWeek))) s.lightWeek = null;
+  if ('lastBackupAt' in s && s.lastBackupAt !== null && !isISO(s.lastBackupAt)) s.lastBackupAt = null;
+  return s;
+}
+
 // ---------- Fabriken ----------
 
 export function createExercise(fields = {}) {
