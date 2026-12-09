@@ -22,7 +22,7 @@ import { openProgress, hasHistory } from './progress-view.js';
 import { openAnimation, hasAnimation } from './anim-view.js';
 import { parseWeight, parseReps, fmtNum, parseAddedWeight, fmtAdded, parseDuration, fmtDuration, parseDistanceKm, fmtKm, fmtPace, parseHold, fmtHold } from './input.js';
 import { isTimed } from './timed.js';
-import { weightWarning, placeholderFor, lastSetFor, INTENSITIES } from './model.js';
+import { weightWarning, placeholderFor, lastSetFor, INTENSITIES, MAX_NOTE_CHARS } from './model.js';
 import { typoText, openBackfill } from './diary-view.js';
 import * as SETS from './sets.js';
 import { openSetSheet, stageRows, tagChips, quickButtons, lastCompletedIndex } from './set-view.js';
@@ -168,7 +168,7 @@ function openWarmupInfo() {
 }
 
 function openNoteEditor(exercise, rerender) {
-  const area = h('textarea', { class: 'area', rows: '4', 'aria-label': 'Notiz', placeholder: 'Variante, Geräteeinstellung, Ausführung' });
+  const area = h('textarea', { class: 'area', rows: '4', maxlength: String(MAX_NOTE_CHARS), 'aria-label': 'Notiz', placeholder: 'Variante, Geräteeinstellung, Ausführung' });
   area.value = exercise.note || '';
   const sheet = openSheet(h('div', { class: 'editor' },
     h('div', { class: 'field' }, area),

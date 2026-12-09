@@ -39,7 +39,10 @@ export { exercisesView } from './exercises-view.js';
 export { progressView } from './progress-view.js';
 
 async function exportBackup() {
+  // v3.15.1 (Code-Review): Im Probetraining liegen nur Beispieldaten im Arbeitsspeicher – kein Export, kein Import.
+  if (store.inSandbox()) { toast('Während des Probetrainings nicht möglich.', { error: true }); return; }
   const payload = backup.buildBackup();
+  const problem = backup.restoreProblem(payload);
   const text = JSON.stringify(payload, null, 2);
   const name = backup.backupFilename();
   const file = new File([text], name, { type: 'application/json' });
@@ -49,7 +52,7 @@ async function exportBackup() {
     try {
       await navigator.share({ files: [file], title: name });
       markBackup();
-      toast('Backup bereit.');
+      doneToast('Backup bereit.', problem);
       return;
     } catch (err) {
       if (err && err.name === 'AbortError') return;
@@ -62,7 +65,13 @@ async function exportBackup() {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 10000);
   markBackup();
-  toast('Backup heruntergeladen.');
+  doneToast('Backup heruntergeladen.', problem);
+}
+
+// v3.15.1: Warnung statt stiller Fehlschlag, wenn das Backup beim Einspielen abgelehnt würde.
+function doneToast(text, problem) {
+  if (!problem) { toast(text); return; }
+  toast(`${text} Achtung: Es ließe sich so nicht einspielen (${problem}). Bitte die genannte Stelle kürzen oder korrigieren und neu exportieren.`, { error: true });
 }
 
 // v3.14.0: Zeitpunkt des letzten Exports merken (nur Anzeige in der Backup-Karte; keine Erinnerung, kein Zähler).
@@ -74,6 +83,7 @@ function markBackup() {
 
 async function importBackup(file, rerender) {
   if (!file) return;
+  if (store.inSandbox()) { toast('Während des Probetrainings nicht möglich.', { error: true }); return; }
   if (file.size > backup.MAX_BACKUP_BYTES) { toast('Datei ist zu groß für ein Backup (über 20 MB).', { error: true }); return; }
   const result = backup.parseBackupText(await file.text());
   if (!result.ok) {

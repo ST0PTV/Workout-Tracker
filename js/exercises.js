@@ -1,7 +1,7 @@
 // Übungs-Bibliothek: Datenoperationen über dem Store (ohne DOM, in Node testbar).
 import * as store from './store.js';
 import { nowISO } from './util.js';
-import { MUSCLES, validateExercise } from './model.js';
+import { MUSCLES, validateExercise, MAX_NOTE_CHARS } from './model.js';
 import { POOL, poolEntry, exerciseFromPool, poolRefsInLibrary } from './pool.js';
 
 // Körperregionen für Filter-Chips und Abschnitte der Liste.
@@ -91,6 +91,7 @@ export function saveExercise(input) {
   }
 
   const errors = validateExercise(ex);
+  if (typeof ex.note === 'string' && ex.note.length > MAX_NOTE_CHARS) errors.push(`Notiz ist zu lang (höchstens ${MAX_NOTE_CHARS} Zeichen).`);
   if (!ex.muscles.primary.length && ex.kind !== 'cardio') errors.push('Bitte mindestens eine primäre Muskelgruppe wählen.');
   if (list.some((e) => e.id !== ex.id && !e.archived && e.name.toLowerCase() === ex.name.toLowerCase())) {
     errors.push(`Es gibt schon eine Übung „${ex.name}“.`);
