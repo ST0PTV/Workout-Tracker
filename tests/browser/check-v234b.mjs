@@ -82,8 +82,9 @@ await p.evaluate(async () => (await import('./js/session.js')).discard());
 
 // ---------- Fortschritt: Pfeile ----------
 await go('#/progress');
-const arrows = await p.locator('.trend.arrow').allInnerTexts();
-ok(arrows.length >= 1 && arrows.every((a) => ['↑', '↓', '→'].includes(a.trim())), `F: nur Pfeile in der Liste (${arrows.join(' ')})`);
+// Design-System-Abgleich: Pfeile als eigene Linien-Icons statt Zeichen
+const arrows = await p.locator('.trend.arrow').evaluateAll((els) => els.map((e) => (e.textContent.trim() === '' && e.querySelectorAll('svg.icon').length === 1 ? 'svg' : e.textContent.trim())));
+ok(arrows.length >= 1 && arrows.every((a) => a === 'svg'), `F: nur Pfeil-Icons in der Liste (${arrows.join(' ')})`);
 ok(!(await text()).match(/[+−-]\d+[,.]?\d* %/), 'F: keine Prozentzahlen in der Liste');
 await shot('5-progress');
 

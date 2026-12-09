@@ -228,7 +228,7 @@ function trendLabel(ex) {
   const sum = progressSummary(rows);
   if (!sum.estimatePoints || !sum.trend) return h('span', { class: 'trend noise', 'aria-label': 'noch kein Trend' }, '–');
   const t = sum.trend;
-  const arrow = t.withinNoise ? '→' : t.pct > 0 ? '↑' : '↓';
+  const arrow = icon(t.withinNoise ? 'arrowRight' : t.pct > 0 ? 'arrowUp' : 'arrowDown', { size: 20 });
   return h('span', { class: `trend arrow${t.withinNoise ? ' noise' : t.pct < 0 ? ' down' : ''}`, 'aria-label': `${fmtPct(t.pct)}${t.withinNoise ? ', Tagesform' : ''}`, title: fmtPct(t.pct) }, arrow);
 }
 

@@ -92,7 +92,14 @@
   --glass-strong: var(--surface-2);
   --glass-border: var(--line);
   --chip-bg: var(--fill);
+  /* Design-System-Abgleich: feste Farben als Tokens (Schalterknopf, Abdunklung, Schrift auf Warnfarbe) */
+  --knob: #FFFFFF;
+  --scrim: rgba(0, 0, 0, 0.5);
+  --scrim-soft: rgba(0, 0, 0, 0.4);
+  --scrim-strong: rgba(0, 0, 0, 0.62);
+  --on-warn: #111315;
 }
+:root[data-theme="light"] { --on-warn: #FFFFFF; } /* weiß auf #B25000 ≥ 4,5:1, fast schwarz nur ≈ 3,7:1 */
 /* Im Sheet liegt alles eine Ebene höher (dunkel: Karten heller als der Sheet-Grund) */
 .sheet { --surface: var(--sheet-surface); --surface-2: var(--sheet-surface-2); }
 
@@ -257,7 +264,7 @@ button.row:active { background: color-mix(in srgb, var(--text) 5%, transparent);
 
 /* Sheets */
 body.sheet-open { overflow: hidden; }
-.sheet-overlay { position: fixed; inset: 0; z-index: 30; background: rgba(0, 0, 0, 0.5); }
+.sheet-overlay { position: fixed; inset: 0; z-index: 30; background: var(--scrim); }
 .sheet { position: fixed; z-index: 31; left: 0; right: 0; bottom: 0; margin: 0 auto; max-width: 640px; max-height: 88vh;
   display: flex; flex-direction: column; border-radius: 26px 26px 0 0; background: var(--sheet-bg);
   border-top: 1px solid var(--glass-border); transform: translateY(100%); transition: transform 0.22s ease-out;
@@ -947,6 +954,7 @@ details.more > :not(summary) { font-size: 14px; }
 .trend.arrow { min-width: 32px; font-size: 20px; font-weight: 700; color: var(--accent); }
 .trend.arrow.down { color: var(--warn); }
 .trend.arrow.noise { color: var(--muted); font-size: 20px; }
+.trend.arrow .icon { display: inline-block; vertical-align: middle; stroke-width: 2.4; } /* Design-System-Abgleich: Pfeil-Icons statt Zeichen */
 
 /* v2.34.0: Einführung und Willkommenskarte */
 .onboarding { text-align: center; padding: 4px 4px 8px; }
@@ -1023,7 +1031,7 @@ button.row:active, .pickrow:active { background: var(--fill); }
 /* Schalter (iOS UISwitch). <input type="checkbox" switch> – Safari 18 gibt dabei ein haptisches Signal. */
 .switch { appearance: none; -webkit-appearance: none; flex: none; position: relative; width: 51px; height: 31px; margin: 0; border-radius: 999px; cursor: pointer;
   background: var(--fill); transition: background 0.2s; }
-.switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #FFFFFF;
+.switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: var(--knob);
   box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15), 0 3px 1px rgba(0, 0, 0, 0.06); transition: transform 0.2s; }
 .switch:checked { background: var(--accent); }
 .switch:checked::after { transform: translateX(20px); background: var(--on-accent); }
@@ -1037,7 +1045,7 @@ button.row:active, .pickrow:active { background: var(--fill); }
   transform: translateY(calc(100% + 80px)); }
 .sheet.full { height: calc(100% - var(--safe-top) - var(--safe-bottom) - 48px); max-height: none; }
 .sheet.in { transform: translateY(0); }
-.sheet-overlay { background: rgba(0, 0, 0, 0.4); }
+.sheet-overlay { background: var(--scrim-soft); }
 .sheet-grab { width: 36px; background: color-mix(in srgb, var(--text) 25%, transparent); }
 .sheet-head { padding: 8px 20px 12px; }
 .sheet-head h2 { font-size: 20px; font-weight: 700; }
@@ -1270,7 +1278,7 @@ input.input[type="datetime-local"]::-webkit-date-and-time-value { text-align: ce
 .ana-add { background: color-mix(in srgb, var(--text) 5%, transparent); }
 .ana-move b { text-decoration: line-through; color: var(--muted); }
 .ana-chg .as-n s { color: var(--faint); }
-.ana-badge { font-style: normal; display: inline-block; min-width: 18px; height: 18px; border-radius: 9px; background: var(--warn); color: #111315; font-size: 12px; font-weight: 700; line-height: 18px; margin-left: 5px; padding: 0 4px; }
+.ana-badge { font-style: normal; display: inline-block; min-width: 18px; height: 18px; border-radius: 9px; background: var(--warn); color: var(--on-warn); font-size: 12px; font-weight: 700; line-height: 18px; margin-left: 5px; padding: 0 4px; }
 .ana-two { display: flex; flex-direction: column; gap: 8px; }
 .ana-two .btn { width: 100%; }
 .ana-two .btn:disabled { opacity: .45; }
@@ -1302,7 +1310,7 @@ input.input[type="datetime-local"]::-webkit-date-and-time-value { text-align: ce
 /* ---------- v3.9.0: Tutorial – Rundgang (Spotlight), Probetraining, Tipps (tour-view.js) ---------- */
 .tt-root { position: fixed; inset: 0; z-index: 40; pointer-events: none; }
 .tt-root[hidden] { display: none; }
-.tt-dim { position: fixed; background: rgba(0, 0, 0, 0.62); pointer-events: auto; }
+.tt-dim { position: fixed; background: var(--scrim-strong); pointer-events: auto; }
 .tt-hole .tt-dim { background: transparent; }
 .tt-hole .tt-ring { box-shadow: 0 0 0 2px var(--accent), 0 0 0 6px color-mix(in srgb, var(--accent) 25%, transparent), 0 0 0 200vmax rgba(0, 0, 0, 0.62); }
 .tt-ring { position: fixed; border-radius: 16px; box-shadow: 0 0 0 2px var(--accent), 0 0 0 6px color-mix(in srgb, var(--accent) 25%, transparent); pointer-events: none; }
