@@ -27,6 +27,7 @@ export const EXTRA_PATHS = ['/routine'];
 
 export function currentPath() {
   const raw = location.hash.replace(/^#/, '') || '/';
+  if (/^\/settings\/[a-z]+$/.test(raw)) return '/settings'; // v3.16.0: Unterseiten der Einstellungen
   return TABS.some((t) => t.path === raw) || EXTRA_PATHS.includes(raw) ? raw : '/';
 }
 
@@ -56,8 +57,8 @@ export function startRouter(routes) {
   let lastPath = null;
   const render = () => {
     const path = currentPath();
-    const samePage = path === lastPath;
-    lastPath = path;
+    const samePage = location.hash === lastPath; // Unterseiten zählen als eigene Seite
+    lastPath = location.hash;
     const y = view.scrollTop; // v3.0.3: #view scrollt, nicht das Fenster
     renderTabbar(tabbar, path);
     view.replaceChildren(routes[path]());

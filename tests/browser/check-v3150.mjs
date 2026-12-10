@@ -82,7 +82,7 @@ for (const [devName, theme] of profiles) {
   ok(!(await bar.isHidden()) && t1 !== t2, `${T}: Pause läuft auf der nächsten Übung weiter (${t1} → ${t2})`);
 
   // Einstellung Aufwärmpause
-  await go('#/settings');
+  await go('#/settings/pausen');
   const warmSet = p.locator('#view .labeled, #view label, #view div', { hasText: /^Aufwärm\u00ADpause/ }).first();
   ok(await warmSet.count() === 1 && /1:00/.test(await p.locator('#view').innerText()), `${T}: Einstellungen zeigen „Aufwärmpause 1:00“`);
   await p.getByRole('button', { name: 'Pause nach Aufwärmsatz erhöhen' }).click();

@@ -92,17 +92,16 @@ for (const devName of ['iPhone SE', 'Pixel 7']) {
     ok(await p.evaluate(() => !JSON.parse(localStorage.getItem('wt_plans') || '[]').some((x) => x.name === 'Probetraining')), `${T}: Plan „Probetraining“ nicht in den echten Daten`);
 
     // Abbrechen mitten im Probetraining über „Beenden“ und Neuladen während des Probetrainings
-    await p.evaluate(() => { location.hash = '#/settings'; }); await p.waitForTimeout(400);
-    { // v3.9.1: Knöpfe der Anzeige-Karte als 2er-Raster, gleiche Breite, 8 px Abstand waagerecht und senkrecht, Text nicht abgeschnitten
-      const g = await p.locator('.btn-grid2').evaluate((el) => [...el.children].map((c) => { const r = c.getBoundingClientRect(); return { l: r.left, t: r.top, w: r.width, h: r.height, cut: c.scrollWidth > c.clientWidth }; }));
-      const gx = g[1].l - (g[0].l + g[0].w), gy = g[2].t - (g[0].t + g[0].h);
-      ok(g.length === 4 && Math.abs(gx - 8) < 1 && Math.abs(gy - 8) < 1 && g.every((x) => Math.abs(x.w - g[0].w) < 1 && !x.cut), `${T}: Knopf-Raster gleichmäßig (Abstand ${gx.toFixed(1)} / ${gy.toFixed(1)} px, ohne Abschneiden)`);
+    await p.evaluate(() => { location.hash = '#/settings/hilfe'; }); await p.waitForTimeout(400);
+    { // v3.16.0: Hilfe als Unterseite der Einstellungen (Liste statt Knopf-Raster): alle vier Einträge da, Text nicht abgeschnitten
+      const g = await p.locator('#view .cfg-row').evaluateAll((els) => els.map((c) => ({ text: c.innerText.trim(), h: c.getBoundingClientRect().height, cut: c.scrollWidth > c.clientWidth })));
+      ok(g.length === 4 && g.every((x) => x.h >= 44 && !x.cut) && /Rundgang/.test(g[0].text), `${T}: Hilfe-Liste vollständig (${g.map((x) => x.text).join(' | ')})`);
     }
     await p.getByRole('button', { name: 'Probetraining', exact: true }).click(); await p.waitForTimeout(700);
     await p.locator('.setrow').first().locator('.ck').click(); await p.waitForTimeout(400);
     await p.reload(); await p.waitForTimeout(600);
     ok(JSON.stringify(await realData(p)) === JSON.stringify(real) && !(await p.locator('.setrow').count()), `${T}: Neuladen mitten im Probetraining → echte Daten, kein Training offen`);
-    await p.evaluate(() => { location.hash = '#/settings'; }); await p.waitForTimeout(400);
+    await p.evaluate(() => { location.hash = '#/settings/hilfe'; }); await p.waitForTimeout(400);
     await p.getByRole('button', { name: 'Probetraining', exact: true }).click(); await p.waitForTimeout(700);
     await p.locator('.tt-banner-end').click(); await p.waitForTimeout(500);
     ok(await p.locator('.tt-banner').count() === 0 && JSON.stringify(await realData(p)) === JSON.stringify(real), `${T}: „Beenden“ im Banner → zurück, Daten unverändert`);
