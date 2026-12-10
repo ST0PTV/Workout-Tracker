@@ -9,7 +9,7 @@ const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
 const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));
 page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-await page.goto(url + '/#/settings');
+await page.goto(url + '/#/settings/backup');
 await page.waitForSelector('h1');
 
 // Export im Normalbetrieb: kein Fehler-Toast (Download-Weg, da Chromium ohne Teilen-Menü)
@@ -24,7 +24,7 @@ await page.evaluate(async () => { const t = await import('./js/tour-view.js'); t
 await page.waitForTimeout(800);
 const inSandbox = await page.evaluate(async () => (await import('./js/store.js')).inSandbox());
 ok(inSandbox, 'Probetraining läuft (Sandbox)');
-await page.evaluate(() => { location.hash = '#/settings'; });
+await page.evaluate(() => { location.hash = '#/settings/backup'; });
 await page.waitForTimeout(500);
 const dl2 = page.waitForEvent('download', { timeout: 1500 }).catch(() => null);
 await page.evaluate(() => [...document.querySelectorAll('button')].find((b) => b.textContent === 'Exportieren')?.click());

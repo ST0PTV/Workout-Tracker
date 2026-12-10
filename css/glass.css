@@ -42,6 +42,8 @@
   --radius: 12px;
   --tap: 50px;
   --tap-s: 44px;
+  /* v3.16.0: Plaketten der Einstellungen (Werte wie The Tracker) */
+  --c-blue: #64B2FF; --c-green: #4FD1AE; --c-orange: #FF9F0A; --c-red: #FF7A70; --c-purple: #C69CF4; --c-indigo: #9AA4FF; --c-teal: #5CC8D9; --c-grey: #AEB4C0;
   --safe-top: env(safe-area-inset-top, 0px);
   --strip: #000000; /* v3.1.1: Leiste = Streifen unter dem Fenster = theme-color (iOS malt den Streifen selbst, hier schwarz) */
   --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -50,6 +52,7 @@
 }
 :root[data-theme="light"] {
   --strip: #F2F2F7;
+  --c-blue: #0B6BD0; --c-green: #0E7F64; --c-orange: #B25000; --c-red: #D70015; --c-purple: #7F3DBF; --c-indigo: #4A54C9; --c-teal: #0A7484; --c-grey: #5B6478;
   color-scheme: light;
   --bg: #F2F2F7;
   --surface: #FFFFFF;
@@ -1422,3 +1425,34 @@ body:has(#view .training) :is(#view .training, .sheet) :is(.qbtn, .pill, .note-b
 
 /* v3.14.0: Hinweis der Testversion – Absätze sichtbar getrennt */
 .beta-hint p + p { margin-top: 6px; }
+
+/* v3.16.0: Einstellungen als gruppierte Liste (Muster wie „Ich“ in The Tracker) */
+.cfg-sec { margin: 22px 4px 7px; font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.cfg-page h1 + .cfg-sec { margin-top: 10px; }
+.cfg-list { background: var(--surface); border-radius: var(--radius); overflow: hidden; }
+.cfg-page h1 + .cfg-list { margin-top: 10px; }
+.cfg-list + .cfg-list, .cfg-list + .card, .cfg-note + .cfg-list { margin-top: 22px; }
+.cfg-row { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 50px; padding: 8px 14px; border: 0; background: none;
+  color: var(--text); font: inherit; text-align: left; text-decoration: none; }
+.cfg-link, .cfg-action { cursor: pointer; }
+.cfg-row + .cfg-row::before { content: ''; position: absolute; top: 0; left: 14px; right: 0; border-top: 1px solid color-mix(in srgb, var(--text) 10%, transparent); }
+.cfg-row.has-b + .cfg-row.has-b::before { left: 56px; }
+.cfg-row > .t { flex: 1; min-width: 0; }
+.cfg-row > .t b { display: block; font-weight: 400; font-size: 17px; line-height: 1.3; }
+.cfg-row > .t small { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; line-height: 1.3; }
+.cfg-val { flex: none; display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 17px; }
+.cfg-chev { display: inline-flex; color: var(--faint); }
+.cfg-chev .icon { stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.cfg-badge { width: 30px; height: 30px; flex: none; border-radius: 8px; display: grid; place-items: center; background: color-mix(in srgb, var(--c) 16%, transparent); color: var(--c); }
+.k-blue { --c: var(--c-blue); } .k-green { --c: var(--c-green); } .k-orange { --c: var(--c-orange); } .k-red { --c: var(--c-red); }
+.k-purple { --c: var(--c-purple); } .k-indigo { --c: var(--c-indigo); } .k-teal { --c: var(--c-teal); } .k-grey { --c: var(--c-grey); }
+.cfg-action { justify-content: center; }
+.cfg-action > .t { text-align: center; }
+.cfg-action > .t b { color: var(--accent); font-weight: 500; }
+.cfg-note { margin: 7px 4px 0; font-size: 13px; line-height: 1.4; color: var(--muted); }
+.cfg-segrow { flex-direction: column; align-items: stretch; gap: 8px; padding-bottom: 12px; }
+.cfg-segrow .seg { margin: 0 !important; }
+.cfg-row .step.small { flex-shrink: 0; }
+.cfg-back { display: inline-flex; align-items: center; gap: 2px; color: var(--accent); font-size: 17px; min-height: 44px; text-decoration: none; }
+.cfg-back .icon { transform: scaleX(-1); stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; }
+.cfg-link:focus-visible, .cfg-action:focus-visible, .cfg-back:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }

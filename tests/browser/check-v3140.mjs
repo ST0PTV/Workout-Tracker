@@ -60,7 +60,7 @@ await go('#/progress'); await p.getByRole('tab', { name: 'Rückblick' }).click()
 await go('#/plans'); await p.getByRole('button', { name: 'Pläne analysieren' }).click(); await p.waitForTimeout(3300); await collect(); await closeSheets();
 
 // Backup-Status und Export (Download-Weg, Chromium kann keine Dateien teilen)
-await go('#/settings');
+await go('#/settings/backup');
 ok(/zuletzt gesichert: noch nie/.test(await p.locator('.backup-state').innerText()), 'Backup-Karte: „zuletzt gesichert: noch nie“');
 const dl = p.waitForEvent('download');
 await p.getByRole('button', { name: 'Exportieren' }).click();
@@ -69,7 +69,7 @@ ok(/^workout-tracker-backup-\d{4}-\d\d-\d\d\.json$/.test(file.suggestedFilename(
 await p.waitForTimeout(300);
 ok(/zuletzt gesichert: \d\d\.\d\d\.\d{4}/.test(await p.locator('.backup-state').innerText()), 'nach dem Export: Datum des letzten Backups');
 await shot('2-einstellungen');
-await p.getByRole('button', { name: 'Deine Daten' }).click(); await p.waitForTimeout(400);
+await go('#/settings'); await p.getByRole('button', { name: 'Deine Daten' }).click(); await p.waitForTimeout(400);
 const dt = await p.evaluate(() => document.querySelector('.sheet')?.textContent || ''); // Details eingeklappt
 ok(/bleibt auf diesem Gerät/.test(dt) && /sendet nichts/.test(dt) && /IP-Adresse/.test(dt), 'Info „Deine Daten“: lokal, sendet nichts, GitHub-IP-Hinweis');
 await shot('3-deine-daten'); await collect(); await closeSheets();
@@ -81,6 +81,7 @@ bak.data.exercises[0].source = { ...(bak.data.exercises[0].source || {}), url: '
 const dir = mkdtempSync(join(tmpdir(), 'wt-hostile-'));
 const hostile = join(dir, 'hostile.json');
 writeFileSync(hostile, JSON.stringify(bak).replace('"settings":{', '"settings":{"__proto__":{"polluted":true},'));
+await go('#/settings/backup');
 p.once('dialog', (d) => d.accept());
 await p.locator('input[type=file]').setInputFiles(hostile); await p.waitForTimeout(800);
 await go('#/exercises');
