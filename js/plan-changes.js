@@ -39,7 +39,7 @@ export function applySuggestionChanges(changes) {
       r = P.addExercises(ch.toPlanId, [it.exerciseId]);
       if (r.ok) {
         const copy = r.plan.items[r.plan.items.length - 1];
-        const keep = { targetSets: it.targetSets, ...(it.repRange ? { repRange: it.repRange } : {}), ...(Number.isInteger(it.restSeconds) ? { restSeconds: it.restSeconds } : {}) };
+        const { id, exerciseId, supersetNext, ...keep } = it; // alles mitnehmen (auch Tausch-Gruppe, Minuten), nur die Kopplung nicht
         r = P.savePlan({ ...r.plan, items: r.plan.items.map((x) => (x.id === copy.id ? { ...x, ...keep } : x)) });
         if (r.ok) r = P.removeItem(ch.planId, ch.itemId);
       }

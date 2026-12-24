@@ -260,6 +260,7 @@ export function openDiaryEntry(id, rerender, opts = {}) {
       } }, icon('close', { size: 18 })));
     const draftSet = () => H.draftSet(state.draft, entry.id, set.id);
     return [row, hint, tagChips(set), ...stageRows(set, {
+      bw,
       after: draw,
       keyPrefix: `${set.id}:`,
       invalid: (k, bad) => { if (bad) state.invalid.add(k); else state.invalid.delete(k); },

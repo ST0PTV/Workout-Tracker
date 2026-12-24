@@ -120,6 +120,7 @@ for (const devName of ['iPhone SE', 'Pixel 7']) {
     await go('#/settings'); await check('Einstellungen (oben)');
     await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight / 2)); await check('Einstellungen (Mitte)');
     await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await check('Einstellungen (unten)');
+    for (const s of ['backup', 'pausen', 'scheiben', 'equipment', 'anzeige', 'zyklus', 'hilfe']) { await go(`#/settings/${s}`); await check(`Einstellungen · ${s}`); }
 
     // Training: sichtbar 44 px
     await go('#/'); await startPlan(p, 'Push'); await p.waitForTimeout(600);

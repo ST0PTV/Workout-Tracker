@@ -20,12 +20,12 @@ const rows = () => p.locator('.sheet .row[data-ref]').count();
 const refs = () => p.evaluate(() => [...document.querySelectorAll('.sheet .row[data-ref]')].map((r) => r.dataset.ref));
 
 // ---------- Einstellungen: Tasten ----------
-await p.goto(srv.url + '/index.html#/settings'); await p.waitForTimeout(500);
+await p.goto(srv.url + '/index.html#/settings/equipment'); await p.waitForTimeout(500);
 let t = await text();
 ok(t.includes('Mein Equipment') && t.includes('Klimmzugstange') && t.includes('Dipbarren') && t.includes('Widerstandsband') && t.includes('Ab-Rad'), 'E: Karte „Mein Equipment“ mit feinen Geräten');
 ok(t.includes('Nichts gewählt'), 'E: Standard = nichts gewählt (alles zeigen)');
 await shot('1-settings-empty');
-const card = p.locator('.card', { hasText: 'Mein Equipment' }).first();
+const card = p.locator('#view .card').first();
 await card.locator('button.chip', { hasText: 'Kurzhantel' }).click(); await p.waitForTimeout(200);
 await card.locator('button.chip', { hasText: 'Bank / Box' }).click(); await p.waitForTimeout(200);
 await card.locator('button.chip', { hasText: 'Klimmzugstange' }).click(); await p.waitForTimeout(200);
@@ -34,7 +34,7 @@ let saved = await p.evaluate(async () => (await import('./js/store.js')).get('se
 ok(JSON.stringify(saved) === '["dumbbell","bench","pullbar"]', `E: gespeichert in Geräte-Reihenfolge (${JSON.stringify(saved)})`);
 await shot('2-settings-chosen');
 await p.reload(); await p.waitForTimeout(500);
-ok((await p.locator('.card', { hasText: 'Mein Equipment' }).first().locator('button.chip.on').count()) === 3, 'E: Auswahl bleibt nach Neuladen');
+ok((await p.locator('#view .card').first().locator('button.chip.on').count()) === 3, 'E: Auswahl bleibt nach Neuladen');
 
 // ---------- Startpool: Filter ----------
 await p.goto(srv.url + '/index.html#/exercises'); await p.waitForTimeout(500);

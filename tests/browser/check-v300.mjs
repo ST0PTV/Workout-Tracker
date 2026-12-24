@@ -27,7 +27,7 @@ ok(!/blur/.test(l.bar || ''), 'Tab-Leiste deckend ohne Glas (seit 3.1.0, Variant
 await p.screenshot({ path: join(out, '1-dark-start.png') });
 
 // Einstellungen: Erscheinung „Hell“
-await go('#/settings');
+await go('#/settings/anzeige');
 await p.locator('[aria-label="Erscheinung"] button', { hasText: 'Hell' }).click(); await p.waitForTimeout(300);
 l = await look();
 ok(l.theme === 'light' && l.bg === 'rgb(242, 242, 247)', `Hell gewählt: html[data-theme=light] (${l.bg})`);
@@ -38,12 +38,13 @@ ok(l.theme === 'light', 'Hell bleibt nach Neuladen (index.html setzt es vor dem 
 await p.screenshot({ path: join(out, '2-light-settings.png'), fullPage: true });
 
 // iOS-Schalter speichern
-const sw = p.locator('.set-line', { hasText: 'Hinweise anzeigen' }).locator('input.switch');
+const sw = p.locator('.cfg-row', { hasText: 'Hinweise anzeigen' }).locator('input.switch');
 ok(await sw.count() === 1 && await sw.getAttribute('switch') !== null, 'Hinweise: <input type=checkbox switch>');
 await sw.uncheck(); await p.waitForTimeout(300);
 ok(await p.evaluate(async () => (await import('./js/store.js')).get('settings').hints === false), 'Schalter aus → Einstellung gespeichert');
-await p.locator('.set-line', { hasText: 'Hinweise anzeigen' }).locator('input.switch').check(); await p.waitForTimeout(300);
+await p.locator('.cfg-row', { hasText: 'Hinweise anzeigen' }).locator('input.switch').check(); await p.waitForTimeout(300);
 ok(await p.evaluate(async () => (await import('./js/store.js')).get('settings').hints === true), 'Schalter an → Einstellung gespeichert');
+await go('#/settings/zyklus');
 const cyc = p.locator('.set-line', { hasText: 'Zyklus berücksichtigen' }).locator('input.switch');
 await cyc.check(); await p.waitForTimeout(300);
 ok(await p.locator('.cyc-fields').count() === 1, 'Zyklus-Schalter an → Felder erscheinen');
@@ -53,7 +54,7 @@ await p.locator('.set-line', { hasText: 'Zyklus berücksichtigen' }).locator('in
 await p.evaluate(async () => { (await import('./js/exercises.js')).addFromPool('bench-press-barbell'); });
 await go('#/exercises');
 const figLight = await p.evaluate(() => getComputedStyle(document.querySelector('.fig.mini .body')).fill);
-await go('#/settings');
+await go('#/settings/anzeige');
 await p.locator('[aria-label="Erscheinung"] button', { hasText: 'Dunkel' }).click(); await p.waitForTimeout(300);
 await go('#/exercises');
 const figDark = await p.evaluate(() => getComputedStyle(document.querySelector('.fig.mini .body')).fill);
@@ -86,7 +87,7 @@ ok(!(await p.evaluate(() => document.querySelector('.setrow .val').readOnly)), '
 await p.screenshot({ path: join(out, '3-training-zuletzt.png') });
 await p.evaluate(async () => (await import('./js/session.js')).discard());
 
-for (const r of ['#/', '#/plans', '#/exercises', '#/progress', '#/settings']) {
+for (const r of ['#/', '#/plans', '#/exercises', '#/progress', '#/settings', '#/settings/anzeige', '#/settings/zyklus']) {
   await go(r);
   ok(!BAD_TEXT.test(await p.evaluate(() => document.body.innerText)), `${r}: kein null/undefined/NaN`);
 }

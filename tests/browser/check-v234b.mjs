@@ -120,16 +120,19 @@ ok(t.includes('Max-Kraft (Schätzung)') && t.includes('Supersatz') && t.includes
 await shot('7-glossary');
 
 // ---------- Einstellungen: kurz, Hinweise abschaltbar ----------
-await go('#/settings');
+await go('#/settings/anzeige');
 t = await text();
+await go('#/settings/hilfe');
+t += await text();
+await go('#/settings');
 ok(!t.includes('Deine Daten liegen nur lokal') && !t.includes('Gilt für alle Übungen ohne eigene Pausenzeit'), 'E: Kartentexte nicht mehr auf der Seite');
-ok(t.includes('Hinweise anzeigen') && t.includes('Rundgang') && t.includes('Probetraining') && t.includes('Begriffe'), 'E: Karte „Anzeige“ mit Schalter, Rundgang, Probetraining, Begriffe');
+ok(t.includes('Hinweise anzeigen') && t.includes('Rundgang') && t.includes('Probetraining') && t.includes('Begriffe'), 'E: „Anzeige“ mit Schalter, „Hilfe“ mit Rundgang, Probetraining, Begriffe');
 ok(await words() < 100, `E: wenig Text (${await words()} Wörter)`);
 await shot('8-settings');
-await p.locator('.card', { hasText: 'Backup' }).first().locator('.info-btn').click(); await p.waitForTimeout(300);
-ok((await p.locator('.sheet').last().innerText()).includes('nur auf diesem Gerät'), 'E: Backup-Info über (i)');
-await p.keyboard.press('Escape'); await p.waitForTimeout(200);
-await p.locator('.set-line', { hasText: 'Hinweise anzeigen' }).locator('input.switch').uncheck(); // v3.0.0: iOS-Schalter await p.waitForTimeout(300);
+await go('#/settings/backup');
+ok((await text()).toLowerCase().includes('nur auf diesem gerät'), 'E: Backup-Seite sagt, wo die Daten liegen');
+await go('#/settings/anzeige');
+await p.locator('.cfg-row', { hasText: 'Hinweise anzeigen' }).locator('input.switch').uncheck(); // v3.0.0: iOS-Schalter await p.waitForTimeout(300);
 await go('#/progress');
 ok(await p.locator('.hint-line').count() === 0, 'E: Hinweise aus → keine Hinweiszeilen');
 await go('#/');
