@@ -87,6 +87,7 @@ async function importBackup(file, rerender) {
   );
   if (!ok) return;
   if (backup.applyBackup(result)) {
+    applyTheme(appearanceOf(store.get('settings'))); // Hell/Dunkel aus dem Backup sofort zeigen, nicht erst nach dem Neuladen
     toast('Backup eingespielt.');
     rerender();
   } else {

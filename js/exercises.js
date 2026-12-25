@@ -1,7 +1,7 @@
 // Übungs-Bibliothek: Datenoperationen über dem Store (ohne DOM, in Node testbar).
 import * as store from './store.js';
 import { nowISO } from './util.js';
-import { MUSCLES, validateExercise, MAX_NOTE_CHARS } from './model.js';
+import { MUSCLES, validateExercise, hasNegativeWeight, MAX_NOTE_CHARS } from './model.js';
 import { POOL, poolEntry, exerciseFromPool, poolRefsInLibrary } from './pool.js';
 
 // Körperregionen für Filter-Chips und Abschnitte der Liste.
@@ -91,7 +91,13 @@ export function saveExercise(input) {
   }
 
   const errors = validateExercise(ex);
-  if (typeof ex.note === 'string' && ex.note.length > MAX_NOTE_CHARS) errors.push(`Notiz ist zu lang (höchstens ${MAX_NOTE_CHARS} Zeichen).`);
+  const old = list.find((e) => e.id === ex.id);
+  // Notizen von vor 3.15.1 dürfen länger sein: Sie blockieren das Speichern nur, wenn sie noch wachsen.
+  if (typeof ex.note === 'string' && ex.note.length > Math.max(MAX_NOTE_CHARS, old?.note?.length ?? 0)) errors.push(`Notiz ist zu lang (höchstens ${MAX_NOTE_CHARS} Zeichen).`);
+  // Unterstützung (negatives Gewicht) gibt es nur bei Körpergewicht – sonst lehnt der Import das eigene Backup ab.
+  if (old?.kind === 'bodyweight' && ex.kind !== 'bodyweight' && store.get('sessions').some((s) => s.entries.some((en) => en.exerciseId === ex.id && hasNegativeWeight(en)))) {
+    errors.push('Typ bleibt „Körpergewicht“: Es gibt Trainings mit Unterstützung (negatives Gewicht).');
+  }
   if (!ex.muscles.primary.length && ex.kind !== 'cardio') errors.push('Bitte mindestens eine primäre Muskelgruppe wählen.');
   if (list.some((e) => e.id !== ex.id && !e.archived && e.name.toLowerCase() === ex.name.toLowerCase())) {
     errors.push(`Es gibt schon eine Übung „${ex.name}“.`);

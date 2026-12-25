@@ -253,12 +253,15 @@ export function validatePlan(p) {
   return err;
 }
 
+// Gilt auch für Stufen: Ein Rest-Pause-Satz mit Unterstützung übernimmt das negative Gewicht in den Mini-Satz.
+const isSetWeight = (v) => v === null || (typeof v === 'number' && Number.isFinite(v) && v >= MIN_ADDED_KG);
+
 export function validateSet(s, ctx = '') {
   const err = [];
   if (!s || !isId(s.id)) return [`${ctx}Satz ohne id.`];
   if (!SET_TYPES.includes(s.type)) err.push(`${ctx}Satz ${s.id}: unbekannter Typ "${s.type}".`);
   // Negativ nur als Unterstützung bei Körpergewichtsübungen – geprüft in validateData (braucht den Übungstyp).
-  if (!(s.weightKg === null || (typeof s.weightKg === 'number' && Number.isFinite(s.weightKg) && s.weightKg >= MIN_ADDED_KG))) err.push(`${ctx}Satz ${s.id}: Gewicht ungültig.`);
+  if (!isSetWeight(s.weightKg)) err.push(`${ctx}Satz ${s.id}: Gewicht ungültig.`);
   if (!isNullableNum(s.reps, { int: true })) err.push(`${ctx}Satz ${s.id}: Wiederholungen ungültig.`);
   if (!isNullableNum(s.durationSec)) err.push(`${ctx}Satz ${s.id}: Dauer ungültig.`);
   if (!isNullableNum(s.distanceM)) err.push(`${ctx}Satz ${s.id}: Distanz ungültig.`);
@@ -266,7 +269,7 @@ export function validateSet(s, ctx = '') {
   else {
     if (!STAGED.includes(s.type) && s.drops.length) err.push(`${ctx}Satz ${s.id}: Stufen nur bei Typ "drop" oder "restpause".`);
     for (const d of s.drops) {
-      if (!d || !isNullableNum(d.weightKg) || !isNullableNum(d.reps, { int: true })) err.push(`${ctx}Satz ${s.id}: Drop-Stufe ungültig.`);
+      if (!d || !isSetWeight(d.weightKg) || !isNullableNum(d.reps, { int: true })) err.push(`${ctx}Satz ${s.id}: Drop-Stufe ungültig.`);
     }
   }
   if (!isStrArray(s.tags)) err.push(`${ctx}Satz ${s.id}: tags ungültig.`);
@@ -347,6 +350,9 @@ export function validateRoutine(r) {
   return err;
 }
 
+// Unterstützung (negatives Gewicht) in einem Trainingseintrag, auch in den Stufen?
+export const hasNegativeWeight = (entry) => entry.sets.some((x) => x.weightKg < 0 || x.drops.some((d) => d.weightKg < 0));
+
 // Prüft alle Daten inkl. Verweisen zwischen den Sammlungen.
 // Verweise auf gelöschte Übungen in alten Trainings sind Fehler: Übungen werden archiviert, nicht gelöscht.
 export function validateData(data) {
@@ -375,11 +381,12 @@ export function validateData(data) {
     }
   }
   const kindOf = Object.fromEntries(data.exercises.map((e) => [e.id, e.kind]));
+  const nameOf = Object.fromEntries(data.exercises.map((e) => [e.id, e.name]));
   for (const s of data.sessions) {
     if (s.planId && !pl.has(s.planId)) err.push(`Training ${s.id}: Plan ${s.planId} existiert nicht.`);
     for (const en of s.entries) {
       if (!ex.has(en.exerciseId)) err.push(`Training ${s.id}: Übung ${en.exerciseId} existiert nicht.`);
-      if (kindOf[en.exerciseId] !== 'bodyweight' && en.sets.some((x) => x.weightKg < 0 || x.drops.some((d) => d.weightKg < 0))) err.push(`Training ${s.id}: negatives Gewicht nur bei Körpergewichtsübungen.`);
+      if (kindOf[en.exerciseId] !== 'bodyweight' && hasNegativeWeight(en)) err.push(`„${nameOf[en.exerciseId] ?? en.exerciseId}“: negatives Gewicht nur bei Körpergewichtsübungen (Typ der Übung prüfen).`);
       if (en.plannedExerciseId && !ex.has(en.plannedExerciseId)) err.push(`Training ${s.id}: geplante Übung existiert nicht.`);
     }
   }

@@ -60,7 +60,12 @@ export function validateBackup(obj) {
   if (obj.app !== BACKUP_APP) return { ok: false, errors: ['Kein Backup dieser App (Feld "app" passt nicht).'] };
   if (!obj.data || typeof obj.data !== 'object' || Array.isArray(obj.data)) return { ok: false, errors: ['Feld "data" fehlt.'] };
 
-  if (tooLongText(obj.data)) return { ok: false, errors: [`Ein Text in der Datei ist länger als ${MAX_TEXT_CHARS} Zeichen – Datei beschädigt?`] };
+  if (tooLongText(obj.data)) {
+    // Häufigster echter Fall: lange Übungsnotiz von vor 3.15.1. Dann die Übung nennen, damit man sie kürzen kann.
+    const ex = Array.isArray(obj.data.exercises) ? obj.data.exercises.find((e) => typeof e?.note === 'string' && e.note.length > MAX_TEXT_CHARS) : null;
+    const where = ex ? `Die Notiz der Übung „${String(ex.name).slice(0, 80)}“` : 'Ein Text in der Datei';
+    return { ok: false, errors: [`${where} ist länger als ${MAX_TEXT_CHARS} Zeichen${ex ? '.' : ' – Datei beschädigt?'}`] };
+  }
 
   const errors = [];
   // Struktur vor der Migration: vorhandene Sammlungen müssen Listen mit eindeutigen ids sein.

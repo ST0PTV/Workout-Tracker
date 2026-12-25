@@ -10,7 +10,7 @@ const planSets = (item, ex) => item.targetSets ?? ex?.defaultWorkSets ?? 3;
 // Ergebnis: Liste von Änderungen, jede mit eindeutiger id und Text für die Liste.
 //   { id, kind: 'swap', itemId, from, to }
 //   { id, kind: 'sets', itemId, exerciseId, from, to }
-//   { id, kind: 'add', exerciseId, sets, afterItemId }   (afterItemId null = an den Anfang)
+//   { id, kind: 'add', exerciseId, sets, afterItemId, linked }   (afterItemId null = an den Anfang; linked = im Supersatz)
 //   { id, kind: 'remove', itemId, exerciseId }
 export function planChanges(session, plan, exercisesById) {
   if (!session || !plan || session.planId !== plan.id || plan.archived) return [];
@@ -20,12 +20,14 @@ export function planChanges(session, plan, exercisesById) {
   const seen = new Set();
   const out = [];
   let after = null; // letzter Plan-Platz in Trainingsreihenfolge – dahinter kommen hinzugefügte Übungen
-  for (const en of session.entries) {
+  for (const [i, en] of session.entries.entries()) {
     const item = en.planItemId ? items.get(en.planItemId) : null;
     if (!item || seen.has(item.id)) {
       const ex = exercisesById[en.exerciseId];
       const sets = ex?.kind === 'cardio' ? null : hardCount(en);
-      out.push({ id: `add:${en.id}`, kind: 'add', exerciseId: en.exerciseId, sets, afterItemId: after,
+      // Im Supersatz dahinter eingefügt (Tausch nach einem erledigten Satz) → gehört auch im Plan zur Gruppe.
+      const linked = !!en.ssGroup && session.entries[i - 1]?.ssGroup === en.ssGroup;
+      out.push({ id: `add:${en.id}`, kind: 'add', exerciseId: en.exerciseId, sets, afterItemId: after, linked,
         text: `„${name(en.exerciseId)}“ in den Plan aufnehmen${sets ? ` (${sets} ${sets === 1 ? 'Satz' : 'Sätze'})` : ''}` });
       continue;
     }
@@ -64,7 +66,13 @@ export function applyChanges(items, changes, createItem) {
     const fields = Number.isInteger(c.sets) && c.sets > 0 ? { targetSets: Math.min(10, c.sets) } : {};
     const fresh = createItem(c.exerciseId, fields);
     const anchor = lastAt.get(c.afterItemId ?? null) ?? c.afterItemId;
-    const idx = anchor ? next.findIndex((it) => it.id === anchor) : -1;
+    let idx = anchor ? next.findIndex((it) => it.id === anchor) : -1;
+    if (idx >= 0 && c.linked) {
+      if (next[idx].supersetNext) fresh.supersetNext = true; // Kette läuft über den neuen Eintrag weiter
+      next[idx].supersetNext = true;
+    } else {
+      while (idx >= 0 && next[idx].supersetNext && idx < next.length - 1) idx += 1; // Supersatz nicht zerreißen: dahinter einfügen
+    }
     next.splice(idx + 1, 0, fresh);
     lastAt.set(c.afterItemId ?? null, fresh.id);
   }

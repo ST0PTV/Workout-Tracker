@@ -8,7 +8,7 @@ import { openGlossary } from './glossary.js';
 import { h } from './util.js';
 import { SET_TAGS } from './model.js';
 import * as SETS from './sets.js';
-import { parseWeight, parseReps, fmtNum } from './input.js';
+import { parseWeight, parseReps, fmtNum, parseAddedWeight, fmtAdded } from './input.js';
 import { SET_INFO, SET_INFO_CHECKED_AT } from './set-info.js';
 import { openSheet } from './sheet.js';
 import { toast } from './ui.js';
@@ -65,22 +65,24 @@ export function openSetSheet({ title, get, act, after }) {
 }
 
 // Folge-Stufen unter einem Satz: Zeilen mit Gewicht/Wdh. und Entfernen, darunter „+ Stufe“ / „+ Mini-Satz“.
+// bw = Körpergewicht: Zusatzgewicht mit Vorzeichen (negativ = Unterstützung), wie in der Satzzeile.
 // act = { update(index, values), remove(index), add() }; invalid(key, bad) meldet ungültige Eingaben (Tagebuch).
-export function stageRows(set, { act, after, invalid = null, keyPrefix = '' }) {
+export function stageRows(set, { act, after, invalid = null, keyPrefix = '', bw = false }) {
   if (!SETS.hasStages(set.type)) return [];
   const word = SETS.STAGE_LABEL[set.type];
+  const fmtW = bw ? fmtAdded : fmtNum;
   const rows = set.drops.map((d, i) => {
     const prevW = i === 0 ? set.weightKg : set.drops[i - 1].weightKg;
-    const w = h('input', { class: 'val', type: 'text', inputmode: 'decimal', value: fmtNum(d.weightKg), placeholder: prevW === null || prevW === undefined ? '–' : fmtNum(prevW), 'aria-label': `${word} ${i + 1} Gewicht in kg` });
+    const w = h('input', { class: 'val', type: 'text', inputmode: bw ? 'text' : 'decimal', value: fmtW(d.weightKg), placeholder: prevW === null || prevW === undefined ? (bw ? 'KG' : '–') : fmtW(prevW), 'aria-label': `${word} ${i + 1} ${bw ? 'Zusatzgewicht' : 'Gewicht'} in kg` });
     const r = h('input', { class: 'val', type: 'text', inputmode: 'numeric', value: fmtNum(d.reps), placeholder: '–', 'aria-label': `${word} ${i + 1} Wiederholungen` });
     const commit = () => {
-      const weightKg = parseWeight(w.value);
+      const weightKg = bw ? parseAddedWeight(w.value) : parseWeight(w.value);
       const reps = parseReps(r.value);
       const bad = Number.isNaN(weightKg) || Number.isNaN(reps);
       w.classList.toggle('bad', Number.isNaN(weightKg));
       r.classList.toggle('bad', Number.isNaN(reps));
       if (invalid) invalid(`${keyPrefix}${i}`, bad);
-      if (bad) { if (!invalid) toast('Bitte gültige Zahlen eingeben (Gewicht z. B. 82,5).', { error: true }); return; }
+      if (bad) { if (!invalid) toast(bw ? 'Bitte gültige Zahlen eingeben (Zusatzgewicht z. B. +5 oder -10).' : 'Bitte gültige Zahlen eingeben (Gewicht z. B. 82,5).', { error: true }); return; }
       act.update(i, { weightKg, reps });
     };
     w.addEventListener(invalid ? 'input' : 'change', commit);

@@ -479,6 +479,7 @@ function setRow(d, set, i, workNo, rerender, isQuick = false, withPrev = false) 
     row,
     tagChips(set),
     ...stageRows(set, {
+      bw,
       after: rerender,
       act: {
         update: (i, v) => ok(S.updateStage(eid, set.id, i, v)),

@@ -1456,3 +1456,5 @@ body:has(#view .training) :is(#view .training, .sheet) :is(.qbtn, .pill, .note-b
 .cfg-back { display: inline-flex; align-items: center; gap: 2px; color: var(--accent); font-size: 17px; min-height: 44px; text-decoration: none; }
 .cfg-back .icon { transform: scaleX(-1); stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; }
 .cfg-link:focus-visible, .cfg-action:focus-visible, .cfg-back:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+/* Zeilen sind schon ≥ 50 px hoch: keine vergrößerte Link-Fläche, sonst trifft der Rand die Nachbarzeile */
+#view a.cfg-row[href]::after { inset: 0; }
